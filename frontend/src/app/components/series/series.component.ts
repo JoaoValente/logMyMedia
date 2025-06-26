@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { ExternalService } from '../../services/external.service';
+import { StarRatingComponent } from '../star-rating/star-rating.component';
 
 
 interface Episode {
@@ -17,7 +18,7 @@ interface Episode {
 @Component({
   selector: 'app-series',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, StarRatingComponent],
   templateUrl: './series.component.html',
   styleUrls: ['./series.component.css']
 })
@@ -25,6 +26,7 @@ export class SeriesComponent {
   episodes: Episode[] = [];
   episodeForm: FormGroup;
   loading = false;
+  currentRating = 0;
 
   constructor(private fb: FormBuilder, private ext: ExternalService) {
     this.episodeForm = this.fb.group({
@@ -33,6 +35,11 @@ export class SeriesComponent {
       seenDate: [''],
       rating: [0]
     });
+  }
+
+  onRatingChange(rating: number) {
+    this.currentRating = rating;
+    this.episodeForm.patchValue({ rating });
   }
 
   async addEpisode() {
@@ -49,6 +56,7 @@ export class SeriesComponent {
       seenDate
     });
     this.episodeForm.reset({ rating: 0 });
+    this.currentRating = 0;
     this.loading = false;
   }
 }

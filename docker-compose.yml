@@ -1,0 +1,160 @@
+version: '3.8'
+
+services:
+  # RabbitMQ Message Broker
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: logmymedia-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - logmymedia-network
+
+  # MongoDB Database
+  mongodb:
+    image: mongo:7.0
+    container_name: logmymedia-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+      MONGO_INITDB_DATABASE: logmymedia
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - ./init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    networks:
+      - logmymedia-network
+
+  # RabbitMQ Setup Service
+  rabbitmq-setup:
+    build:
+      context: ./backend/rabbitmq
+      dockerfile: Dockerfile
+    container_name: logmymedia-rabbitmq-setup
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+    depends_on:
+      - rabbitmq
+    networks:
+      - logmymedia-network
+
+  # Book Service
+  book-service:
+    build:
+      context: ./backend
+      dockerfile: ./services/book-service/Dockerfile
+    container_name: logmymedia-book-service
+    restart: unless-stopped
+    environment:
+      - MONGODB_URI=mongodb://admin:password123@mongodb:27017/logmymedia?authSource=admin
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+    depends_on:
+      - mongodb
+      - rabbitmq
+    networks:
+      - logmymedia-network
+
+  # Series Service
+  series-service:
+    build:
+      context: ./backend
+      dockerfile: ./services/series-service/Dockerfile
+    container_name: logmymedia-series-service
+    restart: unless-stopped
+    environment:
+      - MONGODB_URI=mongodb://admin:password123@mongodb:27017/logmymedia?authSource=admin
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+    depends_on:
+      - mongodb
+      - rabbitmq
+    networks:
+      - logmymedia-network
+
+  # Course Service
+  course-service:
+    build:
+      context: ./backend
+      dockerfile: ./services/course-service/Dockerfile
+    container_name: logmymedia-course-service
+    restart: unless-stopped
+    environment:
+      - MONGODB_URI=mongodb://admin:password123@mongodb:27017/logmymedia?authSource=admin
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+    depends_on:
+      - mongodb
+      - rabbitmq
+    networks:
+      - logmymedia-network
+
+  # Search Service
+  search-service:
+    build:
+      context: ./backend
+      dockerfile: ./services/search-service/Dockerfile
+    container_name: logmymedia-search-service
+    restart: unless-stopped
+    environment:
+      - MONGODB_URI=mongodb://admin:password123@mongodb:27017/logmymedia?authSource=admin
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+    depends_on:
+      - mongodb
+      - rabbitmq
+    networks:
+      - logmymedia-network
+
+  # Gateway Service (API Gateway)
+  gateway:
+    build:
+      context: ./backend
+      dockerfile: ./services/gateway-service/Dockerfile
+    container_name: logmymedia-gateway
+    restart: unless-stopped
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - PORT=3000
+      - JWT_SECRET=your-jwt-secret-key
+      - GOODREADS_API_KEY=your-goodreads-api-key
+      - IMDB_API_KEY=your-imdb-api-key
+      - UDEMY_API_KEY=your-udemy-api-key
+      - COURSERA_API_KEY=your-coursera-api-key
+    ports:
+      - "3000:3000"
+    depends_on:
+      - rabbitmq
+      - book-service
+      - series-service
+      - course-service
+      - search-service
+    networks:
+      - logmymedia-network
+
+  # Frontend (Angular)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: logmymedia-frontend
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    depends_on:
+      - gateway
+    networks:
+      - logmymedia-network
+
+volumes:
+  mongodb_data:
+  rabbitmq_data:
+
+networks:
+  logmymedia-network:
+    driver: bridge

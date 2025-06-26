@@ -1,12 +1,10 @@
 import { Component } from '@angular/core';
-import { BooksComponent } from './components/books/books.component';
-import { SeriesComponent } from './components/series/series.component';
-import { CoursesComponent } from './components/courses/courses.component';
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [BooksComponent, SeriesComponent, CoursesComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
 })

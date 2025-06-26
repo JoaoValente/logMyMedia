@@ -1,0 +1,81 @@
+<div class="mb-4 p-4 bg-white rounded shadow">
+  <form [formGroup]="searchForm" (ngSubmit)="performSearch()" class="row g-3">
+    <div class="col-md-8">
+      <input 
+        formControlName="query" 
+        class="form-control" 
+        placeholder="Search for books, series, or courses..." 
+        required>
+    </div>
+    <div class="col-md-2">
+      <select formControlName="type" class="form-select">
+        <option value="all">All Types</option>
+        <option value="book">Books</option>
+        <option value="series">Series</option>
+        <option value="course">Courses</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button class="btn btn-primary" type="submit" [disabled]="loading">
+        <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+        Search
+      </button>
+    </div>
+  </form>
+</div>
+
+<div *ngIf="searchPerformed && !loading">
+  <h4 class="mb-3">
+    Search Results 
+    <span class="badge bg-secondary ms-2">{{ searchResults.length }} found</span>
+  </h4>
+  
+  <div *ngIf="searchResults.length === 0" class="alert alert-info">
+    <i class="fas fa-info-circle me-2"></i>
+    No results found. Try a different search term.
+  </div>
+
+  <div class="row g-4" *ngIf="searchResults.length > 0">
+    <div class="col-md-4" *ngFor="let result of searchResults">
+      <div class="card h-100 shadow">
+        <img [src]="result.image" class="card-img-top object-cover h-48" [alt]="result.title + ' image'" *ngIf="result.image">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h5 class="card-title">{{ result.title }}</h5>
+            <span class="badge" [class]="getTypeBadgeClass(result.type)">
+              {{ getTypeIcon(result.type) }} {{ result.type | titlecase }}
+            </span>
+          </div>
+          
+          <h6 class="card-subtitle mb-2 text-muted" *ngIf="result.author">
+            by {{ result.author }}
+          </h6>
+          
+          <h6 class="card-subtitle mb-2 text-muted" *ngIf="result.platform">
+            {{ result.platform }}
+          </h6>
+          
+          <h6 class="card-subtitle mb-2 text-muted" *ngIf="result.series && result.type === 'series'">
+            Series: {{ result.series }}
+          </h6>
+          
+          <p class="card-text text-sm">{{ result.description }}</p>
+          
+          <div class="d-flex justify-content-between align-items-center mt-auto">
+            <app-star-rating [rating]="result.rating" [showText]="true"></app-star-rating>
+            <small class="text-muted" *ngIf="result.year">({{ result.year }})</small>
+          </div>
+          
+          <div class="mt-3">
+            <button class="btn btn-outline-primary btn-sm me-2">
+              <i class="fas fa-plus me-1"></i>Add to My List
+            </button>
+            <button class="btn btn-outline-secondary btn-sm">
+              <i class="fas fa-info-circle me-1"></i>Details
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

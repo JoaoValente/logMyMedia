@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { ExternalService } from '../../services/external.service';
+import { StarRatingComponent } from '../star-rating/star-rating.component';
 
 interface Book {
   title: string;
@@ -16,7 +17,7 @@ interface Book {
 @Component({
   selector: 'app-books',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, StarRatingComponent],
   templateUrl: './books.component.html',
   styleUrls: ['./books.component.css']
 })
@@ -24,6 +25,7 @@ export class BooksComponent {
   books: Book[] = [];
   bookForm: FormGroup;
   loading = false;
+  currentRating = 0;
 
   constructor(private fb: FormBuilder, private ext: ExternalService) {
     this.bookForm = this.fb.group({
@@ -32,6 +34,11 @@ export class BooksComponent {
       seenDate: [''],
       rating: [0]
     });
+  }
+
+  onRatingChange(rating: number) {
+    this.currentRating = rating;
+    this.bookForm.patchValue({ rating });
   }
 
   async addBook() {
@@ -48,6 +55,7 @@ export class BooksComponent {
       seenDate
     });
     this.bookForm.reset({ rating: 0 });
+    this.currentRating = 0;
     this.loading = false;
   }
 }

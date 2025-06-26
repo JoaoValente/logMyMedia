@@ -1,0 +1,32 @@
+/* Search component specific styles */
+.card-img-top {
+  max-height: 200px;
+  object-fit: cover;
+}
+
+.spinner-border-sm {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.card-title {
+  font-size: 1.1rem;
+  line-height: 1.3;
+}
+
+.card-text {
+  font-size: 0.9rem;
+  color: #6c757d;
+}
+
+.badge {
+  font-size: 0.7rem;
+}
+
+.object-cover {
+  object-fit: cover;
+}
+
+.h-48 {
+  height: 12rem;
+}

@@ -10,7 +10,15 @@
       <input formControlName="seenDate" type="date" class="form-control" required>
     </div>
     <div class="col-md-2">
-      <input formControlName="rating" type="number" min="0" max="5" class="form-control" placeholder="Rating (0-5)">
+      <div class="form-control border-0 p-2">
+        <label class="form-label mb-1">Rating:</label>
+        <app-star-rating 
+          [rating]="currentRating" 
+          [interactive]="true" 
+          [showText]="true"
+          (ratingChange)="onRatingChange($event)">
+        </app-star-rating>
+      </div>
     </div>
     <div class="col-md-1 d-grid">
       <button class="btn btn-primary" type="submit" [disabled]="loading">Add</button>
@@ -26,8 +34,7 @@
         <p class="card-text text-sm">{{ ep.description }}</p>
         <div class="flex items-center mb-2">
           <span class="badge bg-success me-2" *ngIf="ep.seen">Seen: {{ ep.seenDate }}</span>
-          <span class="text-warning" *ngFor="let star of [].constructor(ep.rating)">★</span>
-          <span class="text-muted" *ngFor="let star of [].constructor(5-ep.rating)">☆</span>
+          <app-star-rating [rating]="ep.rating" [showText]="true"></app-star-rating>
         </div>
       </div>
     </div>
