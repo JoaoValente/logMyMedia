@@ -1,0 +1,35 @@
+<div class="mb-4 p-4 bg-white rounded shadow">
+  <form [formGroup]="episodeForm" (ngSubmit)="addEpisode()" class="row g-3">
+    <div class="col-md-4">
+      <input formControlName="series" class="form-control" placeholder="Series Name" required>
+    </div>
+    <div class="col-md-3">
+      <input formControlName="title" class="form-control" placeholder="Episode Title" required>
+    </div>
+    <div class="col-md-2">
+      <input formControlName="seenDate" type="date" class="form-control" required>
+    </div>
+    <div class="col-md-2">
+      <input formControlName="rating" type="number" min="0" max="5" class="form-control" placeholder="Rating (0-5)">
+    </div>
+    <div class="col-md-1 d-grid">
+      <button class="btn btn-primary" type="submit" [disabled]="loading">Add</button>
+    </div>
+  </form>
+</div>
+<div class="row g-4">
+  <div class="col-md-4" *ngFor="let ep of episodes">
+    <div class="card h-100 shadow">
+      <img [src]="ep.image" class="card-img-top object-cover h-48" alt="Episode image" *ngIf="ep.image">
+      <div class="card-body">
+        <h5 class="card-title">{{ ep.series }} - {{ ep.title }}</h5>
+        <p class="card-text text-sm">{{ ep.description }}</p>
+        <div class="flex items-center mb-2">
+          <span class="badge bg-success me-2" *ngIf="ep.seen">Seen: {{ ep.seenDate }}</span>
+          <span class="text-warning" *ngFor="let star of [].constructor(ep.rating)">★</span>
+          <span class="text-muted" *ngFor="let star of [].constructor(5-ep.rating)">☆</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

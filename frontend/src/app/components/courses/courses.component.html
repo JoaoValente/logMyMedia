@@ -1,0 +1,36 @@
+<div class="mb-4 p-4 bg-white rounded shadow">
+  <form [formGroup]="courseForm" (ngSubmit)="addCourse()" class="row g-3">
+    <div class="col-md-4">
+      <input formControlName="title" class="form-control" placeholder="Course Title" required>
+    </div>
+    <div class="col-md-3">
+      <input formControlName="platform" class="form-control" placeholder="Platform (Udemy/Coursera/Other)" required>
+    </div>
+    <div class="col-md-2">
+      <input formControlName="seenDate" type="date" class="form-control" required>
+    </div>
+    <div class="col-md-2">
+      <input formControlName="rating" type="number" min="0" max="5" class="form-control" placeholder="Rating (0-5)">
+    </div>
+    <div class="col-md-1 d-grid">
+      <button class="btn btn-primary" type="submit" [disabled]="loading">Add</button>
+    </div>
+  </form>
+</div>
+<div class="row g-4">
+  <div class="col-md-4" *ngFor="let course of courses">
+    <div class="card h-100 shadow">
+      <img [src]="course.image" class="card-img-top object-cover h-48" alt="Course image" *ngIf="course.image">
+      <div class="card-body">
+        <h5 class="card-title">{{ course.title }}</h5>
+        <h6 class="card-subtitle mb-2 text-muted">{{ course.platform }}</h6>
+        <p class="card-text text-sm">{{ course.description }}</p>
+        <div class="flex items-center mb-2">
+          <span class="badge bg-success me-2" *ngIf="course.seen">Seen: {{ course.seenDate }}</span>
+          <span class="text-warning" *ngFor="let star of [].constructor(course.rating)">★</span>
+          <span class="text-muted" *ngFor="let star of [].constructor(5-course.rating)">☆</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

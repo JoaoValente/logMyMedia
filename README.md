@@ -1,1 +1,1 @@
-# BooksSeriesTracker
+# LogMyMedia
