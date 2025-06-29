@@ -1,4 +1,4 @@
-module logmymedia/shared
+module shared
 
 go 1.21
 

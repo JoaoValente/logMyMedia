@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # RabbitMQ Message Broker
   rabbitmq:
@@ -37,8 +35,8 @@ services:
   # RabbitMQ Setup Service
   rabbitmq-setup:
     build:
-      context: ./backend/rabbitmq
-      dockerfile: Dockerfile
+      context: ./backend
+      dockerfile: microservices/rabbitmq/docker/Dockerfile
     container_name: logmymedia-rabbitmq-setup
     environment:
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
@@ -51,7 +49,7 @@ services:
   book-service:
     build:
       context: ./backend
-      dockerfile: ./services/book-service/Dockerfile
+      dockerfile: microservices/book-service/docker/Dockerfile
     container_name: logmymedia-book-service
     restart: unless-stopped
     environment:
@@ -67,7 +65,7 @@ services:
   series-service:
     build:
       context: ./backend
-      dockerfile: ./services/series-service/Dockerfile
+      dockerfile: microservices/series-service/docker/Dockerfile
     container_name: logmymedia-series-service
     restart: unless-stopped
     environment:
@@ -83,7 +81,7 @@ services:
   course-service:
     build:
       context: ./backend
-      dockerfile: ./services/course-service/Dockerfile
+      dockerfile: microservices/course-service/docker/Dockerfile
     container_name: logmymedia-course-service
     restart: unless-stopped
     environment:
@@ -99,7 +97,7 @@ services:
   search-service:
     build:
       context: ./backend
-      dockerfile: ./services/search-service/Dockerfile
+      dockerfile: microservices/search-service/docker/Dockerfile
     container_name: logmymedia-search-service
     restart: unless-stopped
     environment:
@@ -115,7 +113,7 @@ services:
   gateway:
     build:
       context: ./backend
-      dockerfile: ./services/gateway-service/Dockerfile
+      dockerfile: microservices/gateway-service/docker/Dockerfile
     container_name: logmymedia-gateway
     restart: unless-stopped
     environment:
